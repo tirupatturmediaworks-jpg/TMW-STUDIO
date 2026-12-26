@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="TMW Studio Watermark Logo">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#070a12" flood-opacity="0.65" />
+    </filter>
+  </defs>
+
+  <g filter="url(#softShadow)">
+    <rect x="14" y="24" width="112" height="112" rx="26" fill="#0b1224" stroke="url(#logoGrad)" stroke-width="5" />
+    <polygon points="54,54 54,106 96,80" fill="url(#logoGrad)" />
+
+    <text x="150" y="96" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="68" font-weight="900" letter-spacing="-1">TMW</text>
+    <text x="336" y="96" fill="url(#logoGrad)" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="52" font-weight="700" letter-spacing="4">STUDIO</text>
+    <line x1="152" y1="118" x2="564" y2="118" stroke="url(#logoGrad)" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+  </g>
+</svg>

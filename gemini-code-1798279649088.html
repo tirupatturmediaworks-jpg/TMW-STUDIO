@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TMW Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #070a12;
+      --panel: rgba(17, 24, 39, 0.72);
+      --panel-solid: #111827;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --danger: #f43f5e;
+      --ok: #10b981;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.16), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(7, 10, 18, 0.75);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #07111f;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Main Responsive Layout */
+    .app {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 14px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 960px) {
+      .app {
+        grid-template-columns: minmax(420px, 1.05fr) minmax(390px, 0.95fr);
+        align-items: start;
+        padding: 20px;
+      }
+      .stage-col {
+        position: sticky;
+        top: 76px;
+      }
+    }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Preview Stage */
+    .stage-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      display: grid;
+      place-items: center;
+      min-height: 300px;
+      max-height: 68dvh;
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: #111827;
+      background-image:
+        linear-gradient(45deg, #1f2937 25%, transparent 25%),
+        linear-gradient(-45deg, #1f2937 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1f2937 75%),
+        linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    canvas#preview {
+      max-width: 100%;
+      max-height: 68dvh;
+      width: auto;
+      height: auto;
+      display: block;
+    }
+
+    .rec-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.9);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.6);
+    }
+
+    .rec-pill.active { display: inline-flex; }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meter-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ok), var(--accent), var(--accent-2));
+      transition: width 0.06s linear;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .panel {
+      display: none;
+      padding: 16px;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel.active { display: flex; }
+
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 10, 18, 0.7);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .btn, .chip {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.16s ease;
+    }
+
+    .btn:hover, .chip:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+      border: none;
+      font-weight: 800;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #ffe4e6;
+    }
+
+    .btn-ok {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #d1fae5;
+    }
+
+    .chip.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.9rem;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 99;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TMW</div>
+      <span>TMW Studio</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="installBtn" class="btn hidden" type="button">Install App</button>
+      <button id="quickPngBtn" class="btn" type="button">Quick PNG</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- Left / Top Preview Stage -->
+    <section class="stage-col">
+      <div class="glass stage-card">
+        <div class="stage-header">
+          <span id="stageMeta">9:16 • 720×1280 • Cartoon</span>
+          <span id="timerLabel">00:00 / 15:00</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <div id="recPill" class="rec-pill"><span class="rec-dot"></span><span id="recText">REC 00:00</span></div>
+          <canvas id="preview" width="720" height="1280"></canvas>
+        </div>
+
+        <div class="meter-row">
+          <span style="font-size:0.78rem;color:var(--muted);">Audio</span>
+          <div class="meter-track"><div id="meterFill" class="meter-fill"></div></div>
+          <span id="statusBadge" style="font-size:0.78rem;color:var(--accent);">Ready</span>
+        </div>
+
+        <div class="grid-3">
+          <button id="playAudioBtn" class="btn btn-ok" type="button">Play Audio</button>
+          <button id="stopAudioBtn" class="btn" type="button">Stop</button>
+          <button id="recordVideoBtn" class="btn btn-primary" type="button">Record Video</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right / Bottom Controls -->
+    <section>
+      <nav class="glass tabs" role="tablist">
+        <button class="tab-btn active" data-tab="style" type="button">Photo &amp; Style</button>
+        <button class="tab-btn" data-tab="bg" type="button">Background</button>
+        <button class="tab-btn" data-tab="audio" type="button">Audio &amp; Lip-Sync</button>
+        <button class="tab-btn" data-tab="text" type="button">Text &amp; Fonts</button>
+        <button class="tab-btn" data-tab="brand" type="button">Logo &amp; Export</button>
+      </nav>
+
+      <!-- Tab 1: Photo & Style -->
+      <div id="tab-style" class="glass panel active">
+        <p class="section-title">Character Photo</p>
+        <label class="btn btn-primary file-btn">
+          Upload Character Photo
+          <input id="photoInput" type="file" accept="image/*" />
+        </label>
+
+        <p class="section-title">Image Style</p>
+        <div class="grid-4" id="styleGroup">
+          <button class="chip active" data-style="cartoon" type="button">Cartoon</button>
+          <button class="chip" data-style="anime" type="button">Anime</button>
+          <button class="chip" data-style="real" type="button">Real Person</button>
+          <button class="chip" data-style="artwork" type="button">Artwork</button>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">Character Scale (<span id="charScaleVal">100%</span>)
+            <input id="charScale" type="range" min="40" max="150" value="100" />
+          </label>
+          <label class="field">Vertical Offset (<span id="charYVal">0</span>)
+            <input id="charY" type="range" min="-250" max="250" value="0" />
+          </label>
+        </div>
+
+        <p class="section-title">Aspect Ratio</p>
+        <div class="grid-3" id="ratioGroup">
+          <button class="chip active" data-ratio="9:16" type="button">9:16 Shorts</button>
+          <button class="chip" data-ratio="1:1" type="button">1:1 Square</button>
+          <button class="chip" data-ratio="16:9" type="button">16:9 YouTube</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Background -->
+      <div id="tab-bg" class="glass panel">
+        <p class="section-title">Background Mode</p>
+        <div class="grid-2" id="bgModeGroup">
+          <button class="chip active" data-bg="white" type="button">Blank White</button>
+          <button class="chip" data-bg="green" type="button">Green Screen</button>
+          <button class="chip" data-bg="transparent" type="button">Transparent (Person Only)</button>
+          <button class="chip" data-bg="image" type="button">Upload Image</button>
+        </div>
+
+        <label class="btn file-btn">
+          Choose Background Image
+          <input id="bgInput" type="file" accept="image/*" />
+        </label>
+        <p class="hint">Transparent mode keeps true alpha on PNG exports. For transparent video edits in external apps, use Green Screen or WebM where supported.</p>
+      </div>
+
+      <!-- Tab 3: Audio & Lip-Sync -->
+      <div id="tab-audio" class="glass panel">
+        <p class="section-title">Upload Audio (.mp3 / .wav) or Record Mic</p>
+        <div class="grid-2">
+          <label class="btn file-btn">
+            Upload .MP3 / .WAV
+            <input id="audioInput" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" />
+          </label>
+          <button id="micBtn" class="btn" type="button">Record Mic</button>
+        </div>
+        <p id="audioFileName" class="hint">No audio file loaded yet.</p>
+
+        <p class="section-title">Automatic Tamil Voice (6 Presets)</p>
+        <textarea id="ttsText" placeholder="வணக்கம்! TMW Studio-க்கு வரவேற்கிறோம்..."></textarea>
+        <div class="grid-3" id="voicePresetGroup">
+          <button class="chip active" data-voice="f1" type="button">Female 1</button>
+          <button class="chip" data-voice="f2" type="button">Female 2</button>
+          <button class="chip" data-voice="m1" type="button">Male 1</button>
+          <button class="chip" data-voice="m2" type="button">Male 2</button>
+          <button class="chip" data-voice="girl" type="button">Girl</button>
+          <button class="chip" data-voice="boy" type="button">Boy</button>
+        </div>
+        <button id="speakTtsBtn" class="btn btn-primary" type="button">Speak Tamil Preview</button>
+        <p class="hint">Uses your device's best installed <code>ta-IN</code> voice with tuned pitch/rate. For studio-clarity Tamil inside exported videos, upload a generated <code>.mp3</code> or <code>.wav</code> above.</p>
+
+        <p class="section-title">Gestures &amp; Expressions (Manual Override)</p>
+        <div class="grid-3" id="gestureGroup">
+          <button class="chip active" data-gesture="auto" type="button">Auto</button>
+          <button class="chip" data-gesture="idle" type="button">Idle</button>
+          <button class="chip" data-gesture="wave" type="button">Wave</button>
+          <button class="chip" data-gesture="explain" type="button">Explain</button>
+          <button class="chip" data-gesture="point" type="button">Point</button>
+          <button class="chip" data-gesture="thumbs" type="button">Thumbs Up</button>
+        </div>
+      </div>
+
+      <!-- Tab 4: Text & Fonts -->
+      <div id="tab-text" class="glass panel">
+        <div class="toggle-row">
+          <span>Auto-Captions</span>
+          <input id="captionToggle" type="checkbox" checked />
+        </div>
+
+        <label class="field">Caption / Title Text
+          <input id="captionText" type="text" placeholder="Type Tamil or English caption..." />
+        </label>
+
+        <div class="grid-2">
+          <label class="field">Font Family
+            <select id="fontSelect">
+              <optgroup label="Tamil ATM Fonts">
+                <option value="ATM 332 Italic">ATM 332 Italic</option>
+                <option value="ATM 329">ATM 329</option>
+                <option value="ATM 343 Italic">ATM 343 Italic</option>
+                <option value="ATM 759">ATM 759</option>
+                <option value="ATM 200 Italic">ATM 200 Italic</option>
+              </optgroup>
+              <optgroup label="English Display Fonts">
+                <option value="Runtoe">Runtoe</option>
+                <option value="Ethnocentric">Ethnocentric</option>
+                <option value="Bebas">Bebas</option>
+                <option value="Zantroke">Zantroke</option>
+                <option value="Facon">Facon</option>
+                <option value="Wargod">Wargod</option>
+                <option value="Shred">Shred</option>
+              </optgroup>
+              <optgroup label="System Fallback">
+                <option value="sans-serif" selected>System Sans (Clean Tamil)</option>
+              </optgroup>
+              <optgroup id="customFontsGroup" label="Uploaded Fonts"></optgroup>
+            </select>
+          </label>
+          <label class="field">Add Custom Font (.ttf/.otf/.woff/.woff2)
+            <span class="btn file-btn" style="width:100%;">
+              + Add Font
+              <input id="fontInput" type="file" accept=".ttf,.otf,.woff,.woff2" />
+            </span>
+          </label>
+        </div>
+
+        <div class="grid-3">
+          <label class="field">Text Color
+            <input id="textColor" type="color" value="#facc15" />
+          </label>
+          <label class="field">Outline Color
+            <input id="strokeColor" type="color" value="#dc2626" />
+          </label>
+          <label class="field">Box Opacity (<span id="boxOpacityVal">0%</span>)
+            <input id="boxOpacity" type="range" min="0" max="90" value="0" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">Font Size (<span id="fontSizeVal">46px</span>)
+            <input id="fontSize" type="range" min="18" max="110" value="46" />
+          </label>
+          <label class="field">Caption Y Position (<span id="captionYVal">84%</span>)
+            <input id="captionY" type="range" min="10" max="95" value="84" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab 5: Logo & Export -->
+      <div id="tab-brand" class="glass panel">
+        <p class="section-title">TMW Studio Logo Overlay</p>
+        <label class="btn file-btn">
+          Upload Transparent Logo (PNG)
+          <input id="logoInput" type="file" accept="image/png,image/webp,image/svg+xml" />
+        </label>
+        <div class="grid-2">
+          <label class="field">Logo Corner
+            <select id="logoPos">
+              <option value="tr">Top Right</option>
+              <option value="tl">Top Left</option>
+              <option value="br" selected>Bottom Right</option>
+              <option value="bl">Bottom Left</option>
+            </select>
+          </label>
+          <label class="field">Logo Size (<span id="logoSizeVal">14%</span>)
+            <input id="logoSize" type="range" min="6" max="30" value="14" />
+          </label>
+        </div>
+        <label class="field">Logo Opacity (<span id="logoOpacityVal">90%</span>)
+          <input id="logoOpacity" type="range" min="10" max="100" value="90" />
+        </label>
+
+        <p class="section-title">Export Settings (Up to 15 Minutes)</p>
+        <div class="grid-2" id="qualityGroup">
+          <button class="chip active" data-quality="720" type="button">720p Default (Safe 15 min)</button>
+          <button class="chip" data-quality="1080" type="button">1080p Full HD (PC/Short)</button>
+        </div>
+        <div class="grid-2">
+          <button id="exportVideoBtn" class="btn btn-primary" type="button">Start / Stop Video Export</button>
+          <button id="exportPngBtn" class="btn btn-ok" type="button">Download PNG Snapshot</button>
+        </div>
+        <p class="hint">Auto-stops cleanly at 15:00 using chunked MediaRecorder capture. Saves as MP4 when supported by your browser, or WebM fallback.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+  <script>
+    // ---------- PWA Install Hook & Service Worker ----------
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const toastEl = $('toast');
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    // ---------- State ----------
+    const state = {
+      style: 'cartoon',
+      ratio: '9:16',
+      quality: 720,
+      bgMode: 'white',
+      voicePreset: 'f1',
+      gesture: 'auto',
+      photoImg: null,
+      styledCanvas: null,
+      bgImg: null,
+      logoImg: null,
+      mouthOpen: 0,
+      energy: 0,
+      speakingTts: false,
+      recordingVideo: false,
+      recStartMs: 0,
+      micRecording: false,
+      maxDurationMs: 15 * 60 * 1000
+    };
+
+    const canvas = $('preview');
+    const ctx = canvas.getContext('2d');
+    const audioEl = $('audioPlayer');
+
+    // ---------- Tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function bindChips(groupId, attr, cb) {
+      const group = $(groupId);
+      group.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          cb(chip.dataset[attr]);
+        });
+      });
+    }
+
+    // ---------- Canvas Sizing ----------
+    function updateCanvasSize() {
+      const q = state.quality;
+      let w = 720, h = 1280;
+      if (state.ratio === '9:16') { w = q; h = Math.round(q * 16 / 9); }
+      if (state.ratio === '1:1')  { w = q; h = q; }
+      if (state.ratio === '16:9') { h = q; w = Math.round(q * 16 / 9); }
+      canvas.width = w;
+      canvas.height = h;
+      const label = state.style.charAt(0).toUpperCase() + state.style.slice(1);
+      $('stageMeta').textContent = `${state.ratio} • ${w}×${h} • ${label}`;
+    }
+
+    bindChips('styleGroup', 'style', (v) => {
+      state.style = v;
+      buildStyledCharacter();
+      updateCanvasSize();
+    });
+    bindChips('ratioGroup', 'ratio', (v) => { state.ratio = v; updateCanvasSize(); });
+    bindChips('qualityGroup', 'quality', (v) => { state.quality = Number(v); updateCanvasSize(); });
+    bindChips('bgModeGroup', 'bg', (v) => { state.bgMode = v; });
+    bindChips('voicePresetGroup', 'voice', (v) => { state.voicePreset = v; });
+    bindChips('gestureGroup', 'gesture', (v) => { state.gesture = v; });
+
+    // ---------- Range Labels ----------
+    const rangeMap = [
+      ['charScale', 'charScaleVal', v => v + '%'],
+      ['charY', 'charYVal', v => v],
+      ['fontSize', 'fontSizeVal', v => v + 'px'],
+      ['captionY', 'captionYVal', v => v + '%'],
+      ['boxOpacity', 'boxOpacityVal', v => v + '%'],
+      ['logoSize', 'logoSizeVal', v => v + '%'],
+      ['logoOpacity', 'logoOpacityVal', v => v + '%']
+    ];
+    rangeMap.forEach(([id, out, fmt]) => {
+      $(id).addEventListener('input', e => $(out).textContent = fmt(e.target.value));
+    });
+
+    // ---------- Image Uploads ----------
+    function loadImageFile(file, cb) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => cb(img);
+      img.src = url;
+    }
+
+    $('photoInput').addEventListener('change', e => {
+      loadImageFile(e.target.files[0], img => {
+        state.photoImg = img;
+        buildStyledCharacter();
+        toast('Photo loaded!');
+      });
+    });
+
+    $('bgInput').addEventListener('change', e => {
+      loadImageFile(e.target.files[0], img => {
+        state.bgImg = img;
+        state.bgMode = 'image';
+        $('bgModeGroup').querySelectorAll('.chip').forEach(c => {
+          c.classList.toggle('active', c.dataset.bg === 'image');
+        });
+        toast('Background image loaded!');
+      });
+    });
+
+    $('logoInput').addEventListener('change', e => {
+      loadImageFile(e.target.files[0], img => {
+        state.logoImg = img;
+        toast('TMW Studio logo updated!');
+      });
+    });
+
+    // ---------- Style Processor (Cartoon / Anime / Real / Artwork) ----------
+    function buildStyledCharacter() {
+      if (!state.photoImg) { state.styledCanvas = null; return; }
+      const img = state.photoImg;
+      const maxDim = 760;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, w, h);
+
+      if (state.style === 'real') {
+        state.styledCanvas = off;
+        return;
+      }
+
+      const id = octx.getImageData(0, 0, w, h);
+      const d = id.data;
+      const src = new Uint8ClampedArray(d);
+
+      if (state.style === 'cartoon') {
+        // 5-level cel shading + dark comic ink edges
+        const levels = 5;
+        const step = 255 / (levels - 1);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            if (src[i + 3] < 20) continue;
+            let r = Math.round(src[i] / step) * step;
+            let g = Math.round(src[i + 1] / step) * step;
+            let b = Math.round(src[i + 2] / step) * step;
+            if (x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+              const iR = (y * w + (x + 1)) * 4;
+              const iD = ((y + 1) * w + x) * 4;
+              const gx = Math.abs(src[i] - src[iR]) + Math.abs(src[i+1] - src[iR+1]) + Math.abs(src[i+2] - src[iR+2]);
+              const gy = Math.abs(src[i] - src[iD]) + Math.abs(src[i+1] - src[iD+1]) + Math.abs(src[i+2] - src[iD+2]);
+              if (gx + gy > 92) { r *= 0.14; g *= 0.14; b *= 0.18; }
+            }
+            d[i] = r; d[i+1] = g; d[i+2] = b;
+          }
+        }
+      } else if (state.style === 'anime') {
+        // Brighter high-sat shading + crisp thin ink lines
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            if (src[i + 3] < 20) continue;
+            let r = Math.min(255, Math.round(src[i] / 36) * 36 + 12);
+            let g = Math.min(255, Math.round(src[i+1] / 36) * 36 + 10);
+            let b = Math.min(255, Math.round(src[i+2] / 36) * 36 + 14);
+            if (x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+              const iR = (y * w + (x + 1)) * 4;
+              const edge = Math.abs(src[i] - src[iR]) + Math.abs(src[i+1] - src[iR+1]) + Math.abs(src[i+2] - src[iR+2]);
+              if (edge > 78) { r *= 0.25; g *= 0.2; b *= 0.3; }
+            }
+            d[i] = r; d[i+1] = g; d[i+2] = b;
+          }
+        }
+      } else if (state.style === 'artwork') {
+        // High-contrast painterly poster tone
+        for (let i = 0; i < d.length; i += 4) {
+          if (src[i + 3] < 20) continue;
+          const lum = 0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2];
+          const boost = lum > 128 ? 1.16 : 0.84;
+          d[i]   = Math.min(255, src[i] * boost + 10);
+          d[i+1] = Math.min(255, src[i+1] * boost);
+          d[i+2] = Math.min(255, src[i+2] * (boost * 1.05));
+        }
+      }
+
+      octx.putImageData(id, 0, 0);
+      state.styledCanvas = off;
+    }
+
+    // ---------- Custom Font Uploader ----------
+    $('fontInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const family = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[^a-zA-Z0-9 _-]/g, '');
+        const face = new FontFace(family, buf);
+        const loaded = await face.load();
+        document.fonts.add(loaded);
+        const opt = document.createElement('option');
+        opt.value = family;
+        opt.textContent = family;
+        $('customFontsGroup').appendChild(opt);
+        $('fontSelect').value = family;
+        toast(`Font "${family}" added!`);
+      } catch (err) {
+        toast('Could not load font file.');
+      }
+    });
+
+    // ---------- Audio Context & Analyser ----------
+    let audioCtx = null, analyser = null, freqData = null, audioDest = null, srcNode = null;
+    function ensureAudioGraph() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      srcNode = audioCtx.createMediaElementSource(audioEl);
+      audioDest = audioCtx.createMediaStreamDestination();
+      srcNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      analyser.connect(audioDest);
+    }
+
+    $('audioInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      audioEl.src = url;
+      $('audioFileName').textContent = `Loaded: ${file.name}`;
+      toast('Audio loaded!');
+    });
+
+    $('playAudioBtn').addEventListener('click', async () => {
+      if (!audioEl.src) { toast('Upload an .mp3/.wav or record mic first.'); return; }
+      ensureAudioGraph();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      audioEl.play();
+      $('statusBadge').textContent = 'Playing';
+    });
+
+    $('stopAudioBtn').addEventListener('click', () => {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      speechSynthesis.cancel();
+      state.speakingTts = false;
+      $('statusBadge').textContent = 'Ready';
+    });
+
+    // ---------- Mic Recorder ----------
+    let micRec = null, micChunks = [];
+    $('micBtn').addEventListener('click', async () => {
+      if (state.micRecording && micRec) {
+        micRec.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micChunks = [];
+        micRec = new MediaRecorder(stream);
+        micRec.ondataavailable = e => { if (e.data.size > 0) micChunks.push(e.data); };
+        micRec.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(micChunks, { type: micRec.mimeType || 'audio/webm' });
+          audioEl.src = URL.createObjectURL(blob);
+          $('audioFileName').textContent = 'Mic recording loaded!';
+          $('micBtn').textContent = 'Record Mic';
+          $('micBtn').classList.remove('btn-danger');
+          state.micRecording = false;
+          toast('Mic recording saved!');
+        };
+        micRec.start();
+        state.micRecording = true;
+        $('micBtn').textContent = 'Stop Mic';
+        $('micBtn').classList.add('btn-danger');
+        toast('Recording microphone...');
+      } catch {
+        toast('Microphone access denied.');
+      }
+    });
+
+    // ---------- 6 Tamil Voice Presets (Browser TTS) ----------
+    const voicePresets = {
+      f1:   { pitch: 1.12, rate: 0.96, hint: 'female' },
+      f2:   { pitch: 1.24, rate: 1.05, hint: 'female' },
+      m1:   { pitch: 0.86, rate: 0.95, hint: 'male' },
+      m2:   { pitch: 0.98, rate: 1.04, hint: 'male' },
+      girl: { pitch: 1.48, rate: 1.08, hint: 'female' },
+      boy:  { pitch: 1.32, rate: 1.10, hint: 'male' }
+    };
+
+    $('speakTtsBtn').addEventListener('click', () => {
+      const txt = $('ttsText').value.trim();
+      if (!txt) { toast('Enter Tamil dialogue text first.'); return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ta-IN';
+      const p = voicePresets[state.voicePreset] || voicePresets.f1;
+      u.pitch = p.pitch;
+      u.rate = p.rate;
+      const voices = speechSynthesis.getVoices();
+      const taVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('ta'));
+      if (taVoices.length) u.voice = taVoices[0];
+      u.onstart = () => { state.speakingTts = true; $('statusBadge').textContent = 'Speaking Tamil'; };
+      u.onend = () => { state.speakingTts = false; $('statusBadge').textContent = 'Ready'; };
+      u.onerror = () => { state.speakingTts = false; $('statusBadge').textContent = 'Ready'; };
+      speechSynthesis.speak(u);
+    });
+
+    // ---------- Video Export (MP4/WebM Chunked, up to 15 min) ----------
+    let videoRec = null, videoChunks = [], recTimer = null;
+    function formatTime(ms) {
+      const s = Math.floor(ms / 1000);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    }
+
+    function pickVideoMime() {
+      const cands = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      return cands.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    }
+
+    function toggleVideoRecord() {
+      if (state.recordingVideo && videoRec) {
+        videoRec.stop();
+        return;
+      }
+      const fps = state.quality === 1080 ? 30 : 24;
+      const stream = canvas.captureStream(fps);
+      if (audioDest) {
+        audioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      }
+      const mimeType = pickVideoMime();
+      videoChunks = [];
+      videoRec = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: state.quality === 1080 ? 4500000 : 2200000 } : undefined);
+      videoRec.ondataavailable = e => { if (e.data && e.data.size > 0) videoChunks.push(e.data); };
+      videoRec.onstop = () => {
+        clearInterval(recTimer);
+        state.recordingVideo = false;
+        $('recPill').classList.remove('active');
+        $('recordVideoBtn').textContent = 'Record Video';
+        $('recordVideoBtn').classList.remove('btn-danger');
+        $('recordVideoBtn').classList.add('btn-primary');
+        const ext = (videoRec.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(videoChunks, { type: videoRec.mimeType || 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `TMW-Studio-${Date.now()}.${ext}`;
+        a.click();
+        toast(`Saved ${ext.toUpperCase()} video!`);
+      };
+
+      videoRec.start(1500); // chunked every 1.5s for long 15-min runs
+      state.recordingVideo = true;
+      state.recStartMs = Date.now();
+      $('recPill').classList.add('active');
+      $('recordVideoBtn').textContent = 'Stop & Save';
+      $('recordVideoBtn').classList.remove('btn-primary');
+      $('recordVideoBtn').classList.add('btn-danger');
+      toast('Recording started (auto-stops at 15:00).');
+
+      recTimer = setInterval(() => {
+        const elapsed = Date.now() - state.recStartMs;
+        const ts = formatTime(elapsed);
+        $('recText').textContent = `REC ${ts}`;
+        $('timerLabel').textContent = `${ts} / 15:00`;
+        if (elapsed >= state.maxDurationMs) {
+          videoRec.stop();
+        }
+      }, 250);
+    }
+
+    $('recordVideoBtn').addEventListener('click', toggleVideoRecord);
+    $('exportVideoBtn').addEventListener('click', toggleVideoRecord);
+
+    function downloadPng() {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `TMW-Studio-${Date.now()}.png`;
+      a.click();
+      toast('PNG snapshot saved!');
+    }
+    $('exportPngBtn').addEventListener('click', downloadPng);
+    $('quickPngBtn').addEventListener('click', downloadPng);
+
+    // ---------- Render Loop ----------
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function render(now) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const t = now / 1000;
+
+      // Audio energy
+      let e = 0;
+      if (analyser && !audioEl.paused && !audioEl.ended) {
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 2; i < 42; i++) sum += freqData[i];
+        e = Math.min(1, sum / (40 * 145));
+      } else if (state.speakingTts) {
+        e = 0.25 + 0.55 * Math.abs(Math.sin(t * 11)) * Math.abs(Math.cos(t * 4.3));
+      }
+      state.energy += (e - state.energy) * 0.28;
+      state.mouthOpen = state.energy;
+      $('meterFill').style.width = `${Math.round(state.energy * 100)}%`;
+
+      // Clear / Background
+      ctx.clearRect(0, 0, w, h);
+      if (state.bgMode === 'white') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      } else if (state.bgMode === 'green') {
+        ctx.fillStyle = '#00b140';
+        ctx.fillRect(0, 0, w, h);
+      } else if (state.bgMode === 'image' && state.bgImg) {
+        const sc = Math.max(w / state.bgImg.width, h / state.bgImg.height);
+        const bw = state.bgImg.width * sc, bh = state.bgImg.height * sc;
+        ctx.drawImage(state.bgImg, (w - bw) / 2, (h - bh) / 2, bw, bh);
+      }
+
+      // Character draw
+      const scalePct = Number($('charScale').value) / 100;
+      const yOff = Number($('charY').value);
+      const bob = Math.sin(t * 2.1) * 5 + state.energy * -6;
+      const sway = Math.sin(t * 1.2) * 0.012;
+
+      ctx.save();
+      ctx.translate(w / 2, h * 0.52 + yOff + bob);
+      ctx.rotate(sway);
+
+      if (state.styledCanvas) {
+        const img = state.styledCanvas;
+        const fit = Math.min((w * 0.78) / img.width, (h * 0.72) / img.height) * scalePct;
+        const dw = img.width * fit;
+        const dh = img.height * fit;
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+
+        // Animated mouth indicator when audio active
+        if (state.mouthOpen > 0.08) {
+          ctx.fillStyle = '#3b0764';
+          ctx.beginPath();
+          ctx.ellipse(0, -dh * 0.06, dw * 0.055, dh * 0.018 * (0.4 + state.mouthOpen * 1.6), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Placeholder avatar when no photo uploaded yet
+        const r = Math.min(w, h) * 0.16 * scalePct;
+        ctx.fillStyle = '#e0f2fe';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.35, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Eyes
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-r * 0.32, -r * 0.45, r * 0.09, 0, Math.PI * 2);
+        ctx.arc(r * 0.32, -r * 0.45, r * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Reactive mouth
+        const mh = Math.max(4, r * 0.22 * state.mouthOpen);
+        ctx.fillStyle = '#be123c';
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.02, r * 0.22, mh, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = `600 ${Math.round(r * 0.22)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Upload Photo in Tab 1', 0, r * 1.15);
+      }
+
+      // Subtle gesture badge when active
+      const activeG = state.gesture === 'auto'
+        ? (state.energy > 0.3 ? 'explain' : 'idle')
+        : state.gesture;
+      if (activeG !== 'idle') {
+        const iconMap = { wave: '👋', explain: '🗣️', point: '👉', thumbs: '👍' };
+        ctx.font = `${Math.round(Math.min(w, h) * 0.07)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(iconMap[activeG] || '', w * 0.22, -h * 0.14 + Math.sin(t * 6) * 8);
+      }
+      ctx.restore();
+
+      // Auto-Captions
+      if ($('captionToggle').checked) {
+        const cap = $('captionText').value.trim();
+        if (cap) {
+          const fs = Number($('fontSize').value) * (w / 720);
+          const fam = $('fontSelect').value;
+          const cy = h * (Number($('captionY').value) / 100);
+          ctx.save();
+          ctx.font = `800 ${fs}px "${fam}", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const boxOp = Number($('boxOpacity').value) / 100;
+          if (boxOp > 0) {
+            const tw = ctx.measureText(cap).width + fs * 0.9;
+            const th = fs * 1.45;
+            ctx.fillStyle = `rgba(0,0,0,${boxOp})`;
+            drawRoundRect(w / 2 - tw / 2, cy - th / 2, tw, th, 14);
+            ctx.fill();
+          }
+          ctx.lineWidth = Math.max(3, fs * 0.13);
+          ctx.strokeStyle = $('strokeColor').value;
+          ctx.strokeText(cap, w / 2, cy);
+          ctx.fillStyle = $('textColor').value;
+          ctx.fillText(cap, w / 2, cy);
+          ctx.restore();
+        }
+      }
+
+      // Logo Overlay
+      if (state.logoImg) {
+        const pct = Number($('logoSize').value) / 100;
+        const lw = w * pct;
+        const lh = lw * (state.logoImg.height / state.logoImg.width);
+        const pad = w * 0.035;
+        const pos = $('logoPos').value;
+        const lx = pos.includes('r') ? w - lw - pad : pad;
+        const ly = pos.includes('b') ? h - lh - pad : pad;
+        ctx.save();
+        ctx.globalAlpha = Number($('logoOpacity').value) / 100;
+        ctx.drawImage(state.logoImg, lx, ly, lw, lh);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    updateCanvasSize();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
